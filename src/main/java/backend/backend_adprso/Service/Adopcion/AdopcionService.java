@@ -101,23 +101,28 @@ public class AdopcionService {
         } 
     } 
     
-    @Transactional
-    public AdopcionEntity VolverAPendiente(Long adopId) {
-        Optional<AdopcionEntity> adopcionExistente = adopcionRepository.findById(adopId);       
+   @Transactional
+    public AdopcionEntity VolverAPendiente(Long adopId, boolean actualizarMascota) {
+        Optional<AdopcionEntity> adopcionExistente = adopcionRepository.findById(adopId);
 
         if (adopcionExistente.isPresent()) {
-            AdopcionEntity adopcion = adopcionExistente.get();              
-            MascotaEntity mascota = adopcion.getMascota();  
+            AdopcionEntity adopcion = adopcionExistente.get();
+            MascotaEntity mascota = adopcion.getMascota();
 
-            adopcion.setAdop_estado(0); 
-            mascota.setMasc_estado(1); 
+            // Siempre actualiza el estado de la adopción
+            adopcion.setAdop_estado(0);
 
-            mascotaRepository.save(mascota);                    
-            return adopcionRepository.save(adopcion); 
-        } else {  
-            return null;  
-        } 
-    } 
+            // Solo actualiza la mascota si se pidió explícitamente
+            if (actualizarMascota) {
+                mascota.setMasc_estado(1);  // Por ejemplo, "Disponible"
+                mascotaRepository.save(mascota);
+            }
+
+            return adopcionRepository.save(adopcion);
+        } else {
+            return null;
+        }
+    }
 
     public List<AdopcionEntity> listarAdopcionesDelUsuario(String token) {
         UsuarioEntity usuarioLogueado = usuarioService.obtenerUsuarioLogueado(token);

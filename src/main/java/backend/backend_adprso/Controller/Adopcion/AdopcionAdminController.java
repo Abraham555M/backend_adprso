@@ -101,13 +101,16 @@ public class AdopcionAdminController {
     }
 
     @PutMapping("/volver-a-pendiente/{adopId}")
-    public ResponseEntity<AdopcionEntity> volverAPendiente(@PathVariable Long adopId) {
-        AdopcionEntity adopcion = adopcionService.VolverAPendiente(adopId);
+    public ResponseEntity<AdopcionEntity> volverAPendiente(
+            @PathVariable Long adopId,
+            @RequestParam(defaultValue = "false") boolean actualizarMascota) {
+
+        AdopcionEntity adopcion = adopcionService.VolverAPendiente(adopId, actualizarMascota);
 
         if (adopcion != null) {
-            return ResponseEntity.ok(adopcion); 
+            return ResponseEntity.ok(adopcion);
         } else {
-            return ResponseEntity.notFound().build(); 
+            return ResponseEntity.notFound().build();
         }
     }
 }
